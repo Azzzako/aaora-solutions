@@ -1,0 +1,30 @@
+---
+interface Stat {
+  value: string;
+  label: string;
+}
+
+const stats: Stat[] = [
+  { value: '5M+', label: 'Usuarios activos' },
+  { value: '450M+', label: 'Requests procesados' },
+  { value: '99.95%', label: 'Uptime garantizado' },
+  { value: '8.03%', label: 'Tasa de fallo' },
+];
+---
+
+<section class="relative isolate border-y border-border bg-paper-subtle py-16 md:py-20">
+  <div
+    class="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 md:grid-cols-4 md:divide-x md:divide-border"
+  >
+    {
+      stats.map((s, i) => (
+        <div class:list={['flex flex-col gap-2 md:px-6', i > 0 && 'md:pl-6']} data-animate="stagger">
+          <span class="font-mono text-3xl font-semibold tracking-tight text-ink md:text-4xl">
+            {s.value}
+          </span>
+          <span class="text-xs uppercase tracking-[0.14em] text-muted">{s.label}</span>
+        </div>
+      ))
+    }
+  </div>
+</section>

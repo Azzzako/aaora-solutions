@@ -2,7 +2,8 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://aaora-solutions.com",
+  site: "https://Azzzako.github.io",
+  base: "/aaora-solutions",
   vite: {
     plugins: [tailwindcss()],
   },

@@ -26,44 +26,44 @@ Las clases Tailwind usan tokens (`bg-paper`, `text-ink`, `bg-accent`) que resuel
 
 ### Light (default)
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--color-paper` | `#ffffff` | `bg-paper` — fondos principales |
-| `--color-paper-subtle` | `#f8fafc` | `bg-paper-subtle` — secciones alternas |
-| `--color-ink` | `#0a0f1c` | `text-ink` — texto principal |
-| `--color-muted` | `#64748b` | `text-muted` — texto secundario |
-| `--color-subtle` | `#94a3b8` | `text-subtle` — metadata, captions |
-| `--color-border` | `#e2e8f0` | `border-border` — separadores suaves |
+| Token                   | Valor     | Uso                                      |
+| ----------------------- | --------- | ---------------------------------------- |
+| `--color-paper`         | `#ffffff` | `bg-paper` — fondos principales          |
+| `--color-paper-subtle`  | `#f8fafc` | `bg-paper-subtle` — secciones alternas   |
+| `--color-ink`           | `#0a0f1c` | `text-ink` — texto principal             |
+| `--color-muted`         | `#64748b` | `text-muted` — texto secundario          |
+| `--color-subtle`        | `#94a3b8` | `text-subtle` — metadata, captions       |
+| `--color-border`        | `#e2e8f0` | `border-border` — separadores suaves     |
 | `--color-border-strong` | `#cbd5e1` | `border-border-strong` — bordes de cards |
 
 ### Dark (`[data-theme="dark"]`)
 
-| Token | Valor |
-|---|---|
-| `--color-paper` | `#050811` |
-| `--color-paper-subtle` | `#0a0f1c` |
-| `--color-ink` | `#f1f5f9` |
-| `--color-muted` | `#94a3b8` |
-| `--color-subtle` | `#64748b` |
-| `--color-border` | `#1e293b` |
+| Token                   | Valor     |
+| ----------------------- | --------- |
+| `--color-paper`         | `#050811` |
+| `--color-paper-subtle`  | `#0a0f1c` |
+| `--color-ink`           | `#f1f5f9` |
+| `--color-muted`         | `#94a3b8` |
+| `--color-subtle`        | `#64748b` |
+| `--color-border`        | `#1e293b` |
 | `--color-border-strong` | `#334155` |
 
 ### Acento — Teal
 
-| Variante | Light | Dark | Uso |
-|---|---|---|---|
-| `--color-accent` | `#14b8a6` | `#2dd4bf` | Principal (CTA, links, focus rings) |
-| `--color-accent-hover` | `#0d9488` | `#14b8a6` | Hover |
-| `--color-accent-soft` | `#ccfbf1` | `#042f2e` | Tints para badges, hover sutiles (`bg-accent-soft`) |
+| Variante               | Light     | Dark      | Uso                                                 |
+| ---------------------- | --------- | --------- | --------------------------------------------------- |
+| `--color-accent`       | `#14b8a6` | `#2dd4bf` | Principal (CTA, links, focus rings)                 |
+| `--color-accent-hover` | `#0d9488` | `#14b8a6` | Hover                                               |
+| `--color-accent-soft`  | `#ccfbf1` | `#042f2e` | Tints para badges, hover sutiles (`bg-accent-soft`) |
 
 ### Estados semanticos
 
-| Token | Light | Dark |
-|---|---|---|
+| Token             | Light     | Dark      |
+| ----------------- | --------- | --------- |
 | `--color-success` | `#10b981` | `#34d399` |
 | `--color-warning` | `#f59e0b` | `#fbbf24` |
-| `--color-danger` | `#ef4444` | `#f87171` |
-| `--color-info` | `#3b82f6` | `#60a5fa` |
+| `--color-danger`  | `#ef4444` | `#f87171` |
+| `--color-info`    | `#3b82f6` | `#60a5fa` |
 
 Exponer via clases: `text-success`, `bg-danger/10`, `border-warning`, etc.
 
@@ -86,12 +86,12 @@ Escala Tailwind default. No custom. Usar `4`/`6`/`8`/`12`/`16`/`24`/`32` segun j
 
 ## Border radius
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--radius-none` | `0` | Tags, badges, code, separadores |
-| `--radius-sm` | `4px` | Inputs, checkboxes |
-| `--radius-md` | `8px` | Cards, secciones |
-| `--radius-full` | `9999px` | Pills, botones, avatares |
+| Token           | Valor    | Uso                             |
+| --------------- | -------- | ------------------------------- |
+| `--radius-none` | `0`      | Tags, badges, code, separadores |
+| `--radius-sm`   | `4px`    | Inputs, checkboxes              |
+| `--radius-md`   | `8px`    | Cards, secciones                |
+| `--radius-full` | `9999px` | Pills, botones, avatares        |
 
 **Prohibido** `rounded-2xl` o mayor — rompe el lenguaje visual tech minimal.
 
@@ -104,7 +104,7 @@ Acceso via Tailwind classes `rounded-none`, `rounded-sm`, `rounded` (md), `round
 Maximo permitido:
 
 ```css
---shadow-card: 0 1px 2px rgba(0,0,0,0.04);
+--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
 ```
 
 En dark mode: `0 1px 2px rgba(0,0,0,0.4)`. Cualquier otra sombra requiere revision.

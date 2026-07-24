@@ -20,19 +20,19 @@ Sin punto final en la descripción. Verbo en infinitivo.
 
 ### Tipos permitidos
 
-| Tipo | Descripción |
-|---|---|
-| feat | Nueva funcionalidad |
-| fix | Corrección de errores |
-| refactor | Mejora interna sin cambiar comportamiento |
-| perf | Optimización de rendimiento |
-| docs | Cambios en documentación |
-| style | Cambios de formato sin afectar lógica |
-| test | Agregar o modificar pruebas |
-| build | Cambios de compilación |
-| ci | Cambios de integración o despliegue continuo |
-| chore | Mantenimiento |
-| revert | Revertir commit anterior |
+| Tipo     | Descripción                                  |
+| -------- | -------------------------------------------- |
+| feat     | Nueva funcionalidad                          |
+| fix      | Corrección de errores                        |
+| refactor | Mejora interna sin cambiar comportamiento    |
+| perf     | Optimización de rendimiento                  |
+| docs     | Cambios en documentación                     |
+| style    | Cambios de formato sin afectar lógica        |
+| test     | Agregar o modificar pruebas                  |
+| build    | Cambios de compilación                       |
+| ci       | Cambios de integración o despliegue continuo |
+| chore    | Mantenimiento                                |
+| revert   | Revertir commit anterior                     |
 
 ### Scope
 
@@ -64,6 +64,7 @@ Siempre que sea posible, especifica el módulo afectado. Ejemplos:
 ### Permisos git
 
 **Libre sin autorización**:
+
 - `git status`
 - `git diff`
 - `git add`
@@ -71,6 +72,7 @@ Siempre que sea posible, especifica el módulo afectado. Ejemplos:
 - `git commit`
 
 **Requiere autorización explícita por tarea**:
+
 - `git push`
 - `git push --force`
 - `git reset --hard`
@@ -157,11 +159,11 @@ El agente informa antes de proponer deploy. El usuario decide.
 
 El agente decide el bump de version al crear el release segun la naturaleza del changeset develop → main:
 
-| Bump | Cuando |
-|---|---|
+| Bump              | Cuando                                                                         |
+| ----------------- | ------------------------------------------------------------------------------ |
 | **MAJOR** (X.0.0) | Rediseño total, eliminacion de seccion, breaking change de layout o estructura |
-| **MINOR** (0.X.0) | Nueva seccion, feature nueva, overhaul de copy, nueva dependencia runtime |
-| **PATCH** (0.0.X) | Fix de copy, ajuste de estilo, dep patch, hotfix de tipo o animaciones |
+| **MINOR** (0.X.0) | Nueva seccion, feature nueva, overhaul de copy, nueva dependencia runtime      |
+| **PATCH** (0.0.X) | Fix de copy, ajuste de estilo, dep patch, hotfix de tipo o animaciones         |
 
 Reglas:
 
@@ -187,7 +189,40 @@ Reglas:
 
 ## Code style
 
-Pendiente de definir.
+Formatter único: **Prettier 3** con `prettier-plugin-astro`.
+
+### Configuración (`.prettierrc.json`)
+
+- `semi`: true
+- `singleQuote`: true (JS/TS; atributos HTML en `.astro` siguen double quotes)
+- `tabWidth`: 2
+- `useTabs`: false
+- `trailingComma`: all
+- `printWidth`: 100
+- `plugins`: `prettier-plugin-astro`
+
+### Ignorados (`.prettierignore`)
+
+`node_modules`, `.astro`, `dist`, `public`, `bun.lock`/`bun.lockb`, `*.min.js`.
+
+### Comandos
+
+- `bun run format` — aplica formato sobre todo
+- `bun run format:check` — verifica sin modificar (CI-friendly)
+
+### Reglas
+
+- Antes de commitear, correr `bun run format:check`. Si falla, `bun run format`.
+- Atributos HTML en `.astro` se formatean con comillas dobles (estándar del plugin).
+- Names: archivos `kebab-case` (`hero.astro`, `services.astro`); componentes Astro `PascalCase.astro` para componentes reusables, `kebab-case.astro` para secciones de página (convención del proyecto: todo está en `kebab-case.astro` actualmente).
+- Imports: orden alfabético dentro de cada grupo (externo → interno → relativo).
+- TypeScript: `strict` mode activado via `astro/tsconfigs/strict`.
+- No usar `any` salvo justificación explícita.
+- No usar `console.log` olvidables — preferir `console.warn` o `console.error` para problemas, o eliminarlos antes de commitear.
+
+### Verificación pre-PR (junto al build)
+
+`bun run format:check` debe pasar antes del push. Si no, ejecutar `bun run format` y revisar el diff antes de commitear.
 
 ---
 

@@ -194,3 +194,22 @@ Pendiente de definir.
 ## Push policy
 
 Push solo con autorización explícita del usuario para la tarea actual. Confirmar antes de `git push`, `gh pr create`, `gh pr merge` y `gh repo create`.
+
+---
+
+## Design system
+
+Antes de crear cualquier componente UI nuevo o modificar estilos existentes, **consultar `DESIGN.md`** (raíz del proyecto). Ese archivo define:
+
+- Paleta de colores (tokens CSS variables) con variantes light + dark
+- Tipografía (sans Inter, mono JetBrains Mono)
+- Border radius, sombras, espaciado
+- Tokens semánticos (success, warning, danger, info)
+
+Reglas:
+
+- **Nunca** usar valores de color hardcoded (`#14b8a6`, `rgba(...)` directo en componentes)
+- Usar siempre las clases Tailwind que resuelven a tokens: `bg-paper`, `text-ink`, `text-muted`, `bg-accent`, `border-border`, etc.
+- Si necesitas un token nuevo (color, espaciado, radio), añadirlo primero a `DESIGN.md` y a `src/styles/global.css` `@theme`
+- El modo oscuro se activa via atributo `data-theme="dark"` en `<html>` con persistencia en `localStorage` (`aaora-theme`)
+- Componente de toggle vive en `src/components/ThemeToggle.astro`

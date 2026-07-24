@@ -1,0 +1,122 @@
+# aaora-solutions — reglas de proyecto
+
+Convenciones para que el agente IA trabaje sin re-preguntar ni re-planificar.
+
+---
+
+## Commits
+
+### Objetivo
+
+Actúa como un desarrollador profesional y mantén un historial de Git limpio, consistente y fácil de revisar. Cada commit debe representar un único cambio lógico, ser completamente funcional y seguir el estándar **Conventional Commits**.
+
+### Formato
+
+```
+<tipo>(<scope>): <descripción>
+```
+
+Sin punto final en la descripción. Verbo en infinitivo.
+
+### Tipos permitidos
+
+| Tipo | Descripción |
+|---|---|
+| feat | Nueva funcionalidad |
+| fix | Corrección de errores |
+| refactor | Mejora interna sin cambiar comportamiento |
+| perf | Optimización de rendimiento |
+| docs | Cambios en documentación |
+| style | Cambios de formato sin afectar lógica |
+| test | Agregar o modificar pruebas |
+| build | Cambios de compilación |
+| ci | Cambios de integración o despliegue continuo |
+| chore | Mantenimiento |
+| revert | Revertir commit anterior |
+
+### Scope
+
+Siempre que sea posible, especifica el módulo afectado. Ejemplos:
+
+`(auth)` `(api)` `(core)` `(ui)` `(database)` `(config)` `(cli)` `(generator)` `(ai)` `(admin)` `(users)` `(shared)` `(home)`
+
+### Reglas
+
+1. **Un commit = un único objetivo.**
+2. **Atómico**: el proyecto debe compilar, pasar lint y tests (si existen) tras el commit. Nunca commit de código roto.
+3. **Pequeños**: preferir varios commits antes que uno grande.
+4. **No mezclar responsabilidades**: feat + fix + docs + refactor van en commits separados.
+5. **Descripción clara y específica**: nada de "arreglos", "cambios", "update", "fix", "misc".
+6. **Verbo en infinitivo**: agregar, implementar, corregir, eliminar, actualizar, mejorar, optimizar, simplificar, refactorizar, crear.
+7. **Sin punto final** en la descripción.
+8. **Historial limpio**: prohibido `WIP`, `temp`, `prueba`, `cambios`, `update`, `fix`, `misc`.
+
+### Pre-commit checklist
+
+- `git status` y `git diff` revisados.
+- Proyecto compila.
+- Lint y types limpios.
+- Pruebas pasan (cuando existan).
+- Sin archivos temporales, generados innecesarios, credenciales, secretos.
+- Sin `console.log` olvidados ni código comentado.
+- Sin conflictos de merge.
+
+### Permisos git
+
+**Libre sin autorización**:
+- `git status`
+- `git diff`
+- `git add`
+- `git restore --staged <archivo>`
+- `git commit`
+
+**Requiere autorización explícita por tarea**:
+- `git push`
+- `git push --force`
+- `git reset --hard`
+- `git rebase`
+- `git merge`
+- `git cherry-pick`
+- `git commit --amend`
+- `git tag`
+- `git clean -fd`
+
+### Estrategia
+
+1. Revisar archivos modificados.
+2. Agrupar únicamente cambios relacionados.
+3. Separar en múltiples commits si hay objetivos distintos.
+4. Un commit por cambio lógico.
+5. Mensaje siguiendo Conventional Commits.
+
+### Regla de oro
+
+- ¿Representa un único cambio lógico?
+- ¿El proyecto sigue funcionando?
+- ¿Este commit puede revertirse sin afectar otros cambios?
+- ¿Otro desarrollador entiende el cambio solo leyendo el mensaje?
+- ¿El mensaje describe exactamente lo que hace?
+
+Si alguna respuesta es **no**, dividir antes de commitear.
+
+---
+
+## Branching
+
+- `main` — producción, deploys automáticos.
+- `develop` — integración diaria.
+- Features/fixes: `AAO-{resumen-en-kebab-case}` desde `develop`.
+- Squash-merge a `develop` vía PR.
+- `main` se actualiza por merge fast-forward desde `develop` o por release branch.
+
+---
+
+## Code style
+
+Pendiente de definir.
+
+---
+
+## Push policy
+
+Push solo con autorización explícita del usuario para la tarea actual. Confirmar antes de `git push`, `gh pr create`, `gh pr merge` y `gh repo create`.

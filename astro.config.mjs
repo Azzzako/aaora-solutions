@@ -1,11 +1,10 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://Azzzako.github.io',
   base: '/',
-  integrations: [react()],
+  integrations: [],
   vite: {
     plugins: [tailwindcss()],
   },

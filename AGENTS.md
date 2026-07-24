@@ -110,6 +110,69 @@ Si alguna respuesta es **no**, dividir antes de commitear.
 - Squash-merge a `develop` vía PR.
 - `main` se actualiza por merge fast-forward desde `develop` o por release branch.
 
+### Triggers de deploy soportados en GitHub Pages
+
+- **Tags `v*` NO soportan deploy** a GitHub Pages. La protection rule del environment auto-creado bloquea refs no-branch.
+- Para tag-based deploy, usar Pages con `peaceiris/actions-gh-pages` en rama `gh-pages`.
+- Workflow oficial con `actions/deploy-pages@v4` solo acepta `push` a branch o `workflow_dispatch` (manual desde la UI).
+- Default `on: push: branches: [main]` es la opción más robusta para repos pequeños.
+
+---
+
+## Deploy
+
+### Flujo de deploy
+
+Cuando el usuario dice "vamos a deployar", el agente ejecuta de forma autonoma:
+
+1. `git checkout develop && git pull origin develop`
+2. `git checkout main && git pull origin main`
+3. `git merge develop --ff-only` en main
+4. `git push origin main` → dispara workflow en `.github/workflows/deploy.yml`
+5. Monitorear el run con `gh run watch`
+6. Si todo verde, crear release: `gh release create v{X.Y.Z} --generate-notes`
+7. Reportar URL publica al usuario
+
+El agente decide que paso ejecutar segun el estado de los remotos. No re-pregunta.
+
+### Importancia de deploy
+
+El agente evalúa commits acumulados en develop y avisa al usuario cuando detecta cambios **deploy-worthy**. Criterios:
+
+- **Deploy-worthy** (cualquiera activa):
+  - `feat:` nuevo
+  - `fix:` bug user-visible
+  - `perf:` mejora medible
+  - `refactor:` que afecte UI o render
+  - Cambios en `astro.config`, `package.json` (deps runtime), Tailwind/PostCSS, contenido de secciones (`/src/components`)
+
+- **NO deploy-worthy** (sigue local en develop):
+  - Solo `docs(agents)` puro
+  - `chore(deps)` con cambios menores (lockfile pequeno, devDeps)
+  - Cambios en `.md` de documentacion sin impacto de runtime
+
+El agente informa antes de proponer deploy. El usuario decide.
+
+### Versionado semantico
+
+El agente decide el bump de version al crear el release segun la naturaleza del changeset develop → main:
+
+| Bump | Cuando |
+|---|---|
+| **MAJOR** (X.0.0) | Rediseño total, eliminacion de seccion, breaking change de layout o estructura |
+| **MINOR** (0.X.0) | Nueva seccion, feature nueva, overhaul de copy, nueva dependencia runtime |
+| **PATCH** (0.0.X) | Fix de copy, ajuste de estilo, dep patch, hotfix de tipo o animaciones |
+
+Reglas:
+
+- Primer release publico arranca en **0.1.0** (pre-1.0).
+- El agente cuenta commits desde el ultimo tag para estimar el bump:
+  - Solo `fix`, `style`, `chore(deps)` patch → PATCH
+  - Cualquier `feat`, `refactor` UI, nueva seccion → MINOR
+  - Elimina o rompe algo → MAJOR
+- Comando: `gh release create v{X.Y.Z} --generate-notes`
+- Si hay dudas, escala al usuario con propuesta antes de crear el tag.
+
 ---
 
 ## Flujo de trabajo

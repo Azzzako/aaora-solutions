@@ -1,0 +1,70 @@
+---
+---
+
+<section id="contact" class="border-t border-ink/10 py-24 md:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="grid gap-12 md:grid-cols-[1.1fr_1fr]">
+      <div data-animate="fade">
+        <p class="text-sm font-medium uppercase tracking-widest text-accent">
+          Empieza
+        </p>
+        <h2
+          class="mt-4 text-4xl font-semibold tracking-tight md:text-5xl"
+          data-animate="split"
+        >
+          Cuéntanos qué quieres construir.
+        </h2>
+        <p class="mt-6 max-w-md text-lg text-muted">
+          Respondemos en menos de 24h con una propuesta de discovery.
+        </p>
+        <dl class="mt-12 space-y-4 text-sm">
+          <div>
+            <dt class="text-muted">Email</dt>
+            <dd class="font-medium">hola@aaora-solutions.com</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Ubicación</dt>
+            <dd class="font-medium">Madrid · remoto en todo el mundo</dd>
+          </div>
+        </dl>
+      </div>
+
+      <form
+        data-animate="fade"
+        class="flex flex-col gap-4 rounded-2xl border border-ink/10 bg-paper p-8"
+        action="#"
+        method="post"
+      >
+        <label class="flex flex-col gap-1.5 text-sm">
+          <span class="font-medium">Nombre</span>
+          <input
+            type="text"
+            required
+            class="rounded-lg border border-ink/10 bg-paper px-4 py-3 outline-none transition focus:border-ink"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm">
+          <span class="font-medium">Email corporativo</span>
+          <input
+            type="email"
+            required
+            class="rounded-lg border border-ink/10 bg-paper px-4 py-3 outline-none transition focus:border-ink"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm">
+          <span class="font-medium">¿Qué quieres construir?</span>
+          <textarea
+            rows="4"
+            required
+            class="rounded-lg border border-ink/10 bg-paper px-4 py-3 outline-none transition focus:border-ink"
+          ></textarea>
+        </label>
+        <button
+          type="submit"
+          class="mt-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition hover:bg-accent"
+          >Enviar</button
+        >
+      </form>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,55 @@
+---
+const cases = [
+  {
+    client: "Helix Logistics",
+    tag: "Plataforma logística",
+    desc: "Migración a AWS multi-región con ahorro del 38% y SLA 99.98%.",
+    metric: "-38% coste cloud",
+  },
+  {
+    client: "NovaPay",
+    tag: "Fintech",
+    desc: "Pasarela de pagos con aislamiento PCI-DSS y 8M tx/mes en Node + Go.",
+    metric: "8M tx/mes",
+  },
+  {
+    client: "Atlas Health",
+    tag: "Healthcare",
+    desc: "Lakehouse FHIR sobre BigQuery con tableros clínicos en tiempo real.",
+    metric: "12 clínicas live",
+  },
+];
+---
+
+<section id="showcase" class="border-t border-ink/10 py-24 md:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <header data-animate="fade" class="max-w-2xl">
+      <p class="text-sm font-medium uppercase tracking-widest text-accent">
+        Casos recientes
+      </p>
+      <h2
+        class="mt-4 text-4xl font-semibold tracking-tight md:text-5xl"
+        data-animate="split"
+      >
+        Resultados que se miden.
+      </h2>
+    </header>
+
+    <ul data-animate="stagger" class="mt-16 grid gap-6 md:grid-cols-3">
+      {
+        cases.map((c) => (
+          <li class="group flex flex-col gap-6 rounded-2xl border border-ink/10 p-8 transition hover:border-ink hover:shadow-[0_30px_60px_-30px_rgba(15,23,42,0.25)]">
+            <span class="text-xs font-medium uppercase tracking-widest text-muted">
+              {c.tag}
+            </span>
+            <h3 class="text-2xl font-semibold tracking-tight">{c.client}</h3>
+            <p class="text-sm text-muted">{c.desc}</p>
+            <span class="mt-auto inline-flex w-fit items-center rounded-full bg-ink/5 px-3 py-1 text-xs font-medium">
+              {c.metric}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

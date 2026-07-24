@@ -1,0 +1,57 @@
+---
+const steps = [
+  {
+    n: "01",
+    title: "Discover",
+    desc: "Workshops, auditoría técnica y mapeo de oportunidades priorizadas por ROI.",
+  },
+  {
+    n: "02",
+    title: "Design",
+    desc: "Arquitectura, prototipo navegable y plan de entrega por sprints.",
+  },
+  {
+    n: "03",
+    title: "Build",
+    desc: "Equipos senior integrados con tu gente, CI/CD desde el primer día.",
+  },
+  {
+    n: "04",
+    title: "Scale",
+    desc: "Observabilidad, FinOps y mejora continua con SLAs medibles.",
+  },
+];
+---
+
+<section id="process" class="border-t border-ink/10 bg-ink py-24 text-paper md:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <header data-animate="fade" class="max-w-2xl">
+        <p class="text-sm font-medium uppercase tracking-widest text-accent">
+          Cómo trabajamos
+        </p>
+        <h2
+          class="mt-4 text-4xl font-semibold tracking-tight md:text-5xl"
+          data-animate="split"
+        >
+          Un proceso claro de entrega.
+        </h2>
+      </header>
+      <p data-animate="fade" class="max-w-md text-paper/60 md:text-right">
+        Cuatro fases, contratos por hito y comunicación semanal.
+      </p>
+    </div>
+
+    <ol data-animate="stagger" class="mt-16 grid gap-px bg-paper/10 md:grid-cols-4">
+      {
+        steps.map((step) => (
+          <li class="flex flex-col gap-3 bg-ink p-8">
+            <span class="text-sm font-mono text-accent">{step.n}</span>
+            <h3 class="text-2xl font-semibold tracking-tight">{step.title}</h3>
+            <p class="text-sm text-paper/60">{step.desc}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

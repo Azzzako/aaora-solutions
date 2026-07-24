@@ -1,0 +1,92 @@
+---
+const services = [
+  {
+    icon: "cloud",
+    title: "Cloud & Infrastructure",
+    desc: "Migración, arquitecturas multi-nube y FinOps en AWS, GCP y Azure.",
+  },
+  {
+    icon: "code",
+    title: "Software Development",
+    desc: "Plataformas web, mobile y APIs con TypeScript, Go y Rust.",
+  },
+  {
+    icon: "shield",
+    title: "Cybersecurity",
+    desc: "Hardening, detección continua y respuesta a incidentes 24/7.",
+  },
+  {
+    icon: "data",
+    title: "Data & Analytics",
+    desc: "Data lakes, BI, MLops y dashboards accionables.",
+  },
+  {
+    icon: "ops",
+    title: "Managed IT Services",
+    desc: "Operación gestionada de infraestructura y aplicaciones críticas.",
+  },
+  {
+    icon: "spark",
+    title: "Digital Transformation",
+    desc: "Roadmaps tecnológicos, automatización RPA y modernización legacy.",
+  },
+];
+
+const icons: Record<string, string> = {
+  cloud: "M7 18h11a4 4 0 0 0 .7-7.94A6 6 0 0 0 7 11.5 4 4 0 0 0 7 18Z",
+  code: "M9 8l-4 4 4 4M15 8l4 4-4 4",
+  shield: "M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6l8-3Z",
+  data: "M4 19V5m6 14V5m6 14V5m6 14V5",
+  ops: "M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0Zm4 0h4l2-3 3 6",
+  spark: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8",
+};
+---
+
+<section id="services" class="border-t border-ink/10 py-24 md:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <header class="max-w-2xl" data-animate="fade">
+      <p class="text-sm font-medium uppercase tracking-widest text-accent">
+        Servicios
+      </p>
+      <h2
+        class="mt-4 text-4xl font-semibold tracking-tight md:text-5xl"
+        data-animate="split"
+      >
+        Un equipo, todo el stack.
+      </h2>
+      <p class="mt-4 text-lg text-muted">
+        Capacidades listas para producción. Edita títulos y descripciones en
+        <code class="rounded bg-ink/5 px-1.5 py-0.5 text-sm"
+          >src/components/Services.astro</code
+        >.
+      </p>
+    </header>
+
+    <ul data-animate="stagger" class="mt-16 grid gap-px bg-ink/10 md:grid-cols-3">
+      {
+        services.map((s) => (
+          <li class="group flex flex-col gap-4 bg-paper p-8 transition hover:bg-ink/[0.02]">
+            <span
+              class="grid h-12 w-12 place-items-center rounded-xl border border-ink/10 transition group-hover:border-accent group-hover:bg-accent/10"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d={icons[s.icon]} />
+              </svg>
+            </span>
+            <h3 class="text-xl font-semibold tracking-tight">{s.title}</h3>
+            <p class="text-sm text-muted">{s.desc}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

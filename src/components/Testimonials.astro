@@ -1,0 +1,47 @@
+---
+const quotes = [
+  {
+    text: "Reducimos el tiempo de despliegue de tres semanas a tres horas. El equipo se integró como si fuera propio.",
+    author: "Lucía Aranda",
+    role: "CTO, Helix Logistics",
+  },
+  {
+    text: "Migración sin downtime, FinOps desde el día uno y un SLA que sostienen incluso en black friday.",
+    author: "Marco Bianchi",
+    role: "Head of Platform, NovaPay",
+  },
+];
+---
+
+<section class="border-t border-ink/10 py-24 md:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <header data-animate="fade" class="max-w-2xl">
+      <p class="text-sm font-medium uppercase tracking-widest text-accent">
+        Voces
+      </p>
+      <h2
+        class="mt-4 text-4xl font-semibold tracking-tight md:text-5xl"
+        data-animate="split"
+      >
+        Lo que dicen los equipos que trabajamos con ellos.
+      </h2>
+    </header>
+
+    <ul data-animate="stagger" class="mt-16 grid gap-6 md:grid-cols-2">
+      {
+        quotes.map((q) => (
+          <li class="rounded-2xl border border-ink/10 bg-paper p-10">
+            <svg width="32" height="24" viewBox="0 0 32 24" fill="currentColor" class="text-accent">
+              <path d="M0 24V14C0 6 5 1 13 0v6c-4 1-6 4-6 8h6v10H0Zm19 0V14c0-8 5-13 13-14v6c-4 1-6 4-6 8h6v10H19Z" />
+            </svg>
+            <p class="mt-6 text-xl leading-relaxed">“{q.text}”</p>
+            <div class="mt-8 text-sm">
+              <p class="font-medium">{q.author}</p>
+              <p class="text-muted">{q.role}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

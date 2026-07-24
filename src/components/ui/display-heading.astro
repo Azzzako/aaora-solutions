@@ -29,7 +29,31 @@ const classes = [variantClass[variant], gradient === 'accent' ? 'text-gradient' 
   .join(' ');
 ---
 
-{as === 'h1' && <h1 class={classes}><slot /></h1>}
-{as === 'h2' && <h2 class={classes}><slot /></h2>}
-{as === 'h3' && <h3 class={classes}><slot /></h3>}
-{as === 'h4' && <h4 class={classes}><slot /></h4>}
+{
+  as === 'h1' && (
+    <h1 class={classes}>
+      <slot />
+    </h1>
+  )
+}
+{
+  as === 'h2' && (
+    <h2 class={classes}>
+      <slot />
+    </h2>
+  )
+}
+{
+  as === 'h3' && (
+    <h3 class={classes}>
+      <slot />
+    </h3>
+  )
+}
+{
+  as === 'h4' && (
+    <h4 class={classes}>
+      <slot />
+    </h4>
+  )
+}

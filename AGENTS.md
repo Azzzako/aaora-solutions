@@ -234,9 +234,28 @@ Tipos de test requeridos segun scope:
 
 Configuracion actual:
 
-- **Vitest** para unit + component (jsdom env para componentes).
-- **Playwright** para E2E (chromium headless contra `bun run preview`).
+- **Vitest** para unit + component (env: `happy-dom`).
+- **Playwright** para E2E (chromium headless contra `bun run preview` automatico via `webServer` config).
 - Tests viven en `tests/unit/` y `tests/e2e/`. Co-located `.test.ts` tambien aceptable para unit.
+
+Comandos:
+
+- `bun run test` — Vitest run (single pass)
+- `bun run test:watch` — Vitest en watch mode
+- `bun run test:coverage` — Vitest con coverage v8
+- `bun run test:e2e` — Playwright test (arranca `bun run preview` automaticamente)
+- `bun run test:e2e:install` — instala Chromium para Playwright (solo primera vez)
+
+Tests existentes (referencia):
+
+- `tests/unit/cn.test.ts` — unit del helper `cn()` con clsx + tailwind-merge.
+- `tests/e2e/home.spec.ts` — smoke E2E: HTTP 200, secciones visibles, marquee anima, theme toggle, sin errores de SSR en consola.
+
+Cosas a tener en cuenta al escribir tests:
+
+- Tests E2E deben correr contra el build de produccion (`bun run preview`), no contra `bun run dev`. Esto captura bugs que solo aparecen en el SSR stream de prod.
+- Para tests que dependen de animaciones, usar `await page.emulateMedia({ reducedMotion: 'no-preference' })` antes del goto.
+- `@testing-library/astro` se puede agregar mas adelante para tests de componentes `.astro` con jsdom/happy-dom; por ahora solo unit tests de `.ts`.
 
 ---
 
@@ -262,9 +281,6 @@ Formatter único: **Prettier 3** con `prettier-plugin-astro`.
 
 - `bun run format` — aplica formato sobre todo
 - `bun run format:check` — verifica sin modificar (CI-friendly)
-- `bun run test` — ejecuta suite unit/component (Vitest)
-- `bun run test:e2e` — ejecuta smoke E2E (Playwright contra `bun run preview`)
-- `bun run test:watch` — Vitest en watch mode durante desarrollo
 
 ### Reglas
 

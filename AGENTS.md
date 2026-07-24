@@ -185,6 +185,59 @@ Reglas:
 - Muestra el output al usuario y espera confirmación explícita antes de `git push` y `gh pr create`.
 - Sin build verde, sin push.
 
+### Test gate pre-PR
+
+- Antes de declarar un commit como "listo para PR", el agente debe ejecutar la suite de tests correspondiente.
+- `bun run test` (unit/component via Vitest) debe pasar.
+- Si la feature toca rutas/paginas: `bun run test:e2e` (smoke E2E via Playwright) debe pasar.
+- Sin tests verdes, sin push.
+
+### Lesson: build verde != runtime verde
+
+**Sintoma observado (jul 2026)**: PR con `bun run build` verde desplego cambios que en `bun run dev` lanzaban `TypeError: Cannot read properties of undefined (reading 'length')` en `node_modules/astro/dist/runtime/server/render/common.js:94` (funcion `stringifyChunk` del streaming SSR renderer).
+
+**Causa raiz (parcial)**: el plugin `builtin:vite-react-refresh-wrapper` falla en modo dev con `Missing field moduleType` al transformar archivos que no son JSX. Esto puede romper el stream SSR y hacer que `stringifyChunk` reciba chunks undefined.
+
+**Reglas preventivas**:
+
+1. **Nunca** usar componentes dinamicos `<Tag>` con `class:list` computado en `.astro`. Preferir switch explicito:
+   ```astro
+   {
+     as === 'h1' && (
+       <h1 class={classes}>
+         <slot />
+       </h1>
+     )
+   }
+   {
+     as === 'h2' && (
+       <h2 class={classes}>
+         <slot />
+       </h2>
+     )
+   }
+   ```
+2. **Siempre** smoke-testear con `bun run dev` + `curl localhost:4321/<base>/` despues de tocar componentes `.astro`. Un build verde no es suficiente.
+3. **Calcular classes como string plano** (`[...].filter(Boolean).join(' ')`) en lugar de `class:list={[...]}`. Reduce superficie de bugs del renderer.
+4. Si se anade una nueva dependencia runtime que tenga plugin Vite (ej. otra UI lib), verificar primero que su plugin no rompe el SSR en dev.
+
+### Tests como red de seguridad
+
+Tipos de test requeridos segun scope:
+
+| Scope                       | Test type                             | Comando            |
+| --------------------------- | ------------------------------------- | ------------------ |
+| Cambio en logica de negocio | Unit (Vitest)                         | `bun run test`     |
+| Componente UI nuevo         | Component (Vitest + @testing-library) | `bun run test`     |
+| Cambio en ruta/pagina       | Smoke E2E (Playwright)                | `bun run test:e2e` |
+| Cambio en SSR / streaming   | E2E + render check                    | `bun run test:e2e` |
+
+Configuracion actual:
+
+- **Vitest** para unit + component (jsdom env para componentes).
+- **Playwright** para E2E (chromium headless contra `bun run preview`).
+- Tests viven en `tests/unit/` y `tests/e2e/`. Co-located `.test.ts` tambien aceptable para unit.
+
 ---
 
 ## Code style
@@ -209,6 +262,9 @@ Formatter único: **Prettier 3** con `prettier-plugin-astro`.
 
 - `bun run format` — aplica formato sobre todo
 - `bun run format:check` — verifica sin modificar (CI-friendly)
+- `bun run test` — ejecuta suite unit/component (Vitest)
+- `bun run test:e2e` — ejecuta smoke E2E (Playwright contra `bun run preview`)
+- `bun run test:watch` — Vitest en watch mode durante desarrollo
 
 ### Reglas
 

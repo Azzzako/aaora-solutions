@@ -4,15 +4,15 @@ Landing page para consultora TI construida con **Astro 5**, **Tailwind v4**, **G
 
 ## Stack
 
-| Capa | Tecnología |
-| --- | --- |
-| Framework | Astro 5 (output `static`, SPA-like) |
-| Estilos | Tailwind v4 vía `@tailwindcss/vite` |
-| Animación | GSAP + ScrollTrigger |
-| Smooth scroll | Lenis + ticker GSAP |
-| Lenguaje | TypeScript (strict) |
-| Tipografía | Inter (Google Fonts) |
-| Gestor | bun (lockfile `bun.lock`) |
+| Capa          | Tecnología                          |
+| ------------- | ----------------------------------- |
+| Framework     | Astro 5 (output `static`, SPA-like) |
+| Estilos       | Tailwind v4 vía `@tailwindcss/vite` |
+| Animación     | GSAP + ScrollTrigger                |
+| Smooth scroll | Lenis + ticker GSAP                 |
+| Lenguaje      | TypeScript (strict)                 |
+| Tipografía    | Inter (Google Fonts)                |
+| Gestor        | bun (lockfile `bun.lock`)           |
 
 ## Estructura
 
@@ -49,14 +49,14 @@ aaora-solutions/
 
 Todas las secciones con datos repetibles exponen un array en el frontmatter del propio componente. Editas un solo archivo:
 
-| Quiero cambiar… | Archivo |
-| --- | --- |
-| Servicios (título, icono, descripción) | `src/components/Services.astro` |
-| Casos / proyectos | `src/components/Showcase.astro` |
-| Stack tecnológico | `src/components/Tech.astro` |
-| Testimonios | `src/components/Testimonials.astro` |
-| Pasos del proceso | `src/components/Process.astro` |
-| Marca, logo, colors | `src/styles/global.css` (bloque `@theme`) |
+| Quiero cambiar…                        | Archivo                                   |
+| -------------------------------------- | ----------------------------------------- |
+| Servicios (título, icono, descripción) | `src/components/Services.astro`           |
+| Casos / proyectos                      | `src/components/Showcase.astro`           |
+| Stack tecnológico                      | `src/components/Tech.astro`               |
+| Testimonios                            | `src/components/Testimonials.astro`       |
+| Pasos del proceso                      | `src/components/Process.astro`            |
+| Marca, logo, colors                    | `src/styles/global.css` (bloque `@theme`) |
 
 Iconos SVG inlineados en cada componente. Se usan paths simples (`stroke`) para mantener tree-shaking.
 
@@ -93,10 +93,10 @@ Build estático en `./dist`. Compatible con:
 
 ## Flujo Git
 
-| Rama | Propósito |
-| --- | --- |
-| `main` | Producción / deploy automático |
-| `develop` | Rama de trabajo diaria |
+| Rama      | Propósito                      |
+| --------- | ------------------------------ |
+| `main`    | Producción / deploy automático |
+| `develop` | Rama de trabajo diaria         |
 
 PRs de `develop` → `main`.
 

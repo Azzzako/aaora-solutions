@@ -1,8 +1,8 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   --color-paper: #ffffff;
   --color-paper-subtle: #f8fafc;
@@ -29,7 +29,7 @@
   --radius-full: 9999px;
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   --color-paper: #050811;
   --color-paper-subtle: #0a0f1c;
   --color-ink: #f1f5f9;
@@ -71,7 +71,7 @@ body {
   transform: translateY(24px);
 }
 
-[data-animate="char"] {
+[data-animate='char'] {
   display: inline-block;
 }
 

@@ -1,7 +1,7 @@
 ---
-import "../styles/global.css";
-import Navbar from "../components/Navbar.astro";
-import Footer from "../components/Footer.astro";
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
@@ -9,11 +9,11 @@ interface Props {
 }
 
 const {
-  title = "aaora-solutions — Consultora TI",
-  description = "Consultora tecnológica: cloud, desarrollo, ciberseguridad, datos y operaciones gestionadas.",
+  title = 'aaora-solutions — Consultora TI',
+  description = 'Consultora tecnológica: cloud, desarrollo, ciberseguridad, datos y operaciones gestionadas.',
 } = Astro.props;
 
-const basePath = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const basePath = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <!doctype html>
@@ -39,8 +39,8 @@ const basePath = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     </main>
     <Footer />
     <script>
-      import "../scripts/smooth-scroll.ts";
-      import "../scripts/animations.ts";
+      import '../scripts/smooth-scroll.ts';
+      import '../scripts/animations.ts';
     </script>
   </body>
 </html>

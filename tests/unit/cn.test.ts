@@ -1,21 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { cn } from '@/lib/utils';
 
-describe('cn utility', () => {
-  it('combines class names', () => {
-    expect(cn('a', 'b', 'c')).toBe('a b c');
+describe('cn', () => {
+  it('joins strings', () => {
+    expect(cn('a', 'b')).toBe('a b');
   });
 
-  it('filters falsy values', () => {
-    expect(cn('a', undefined, false, null, '', 'b')).toBe('a b');
+  it('drops falsy', () => {
+    expect(cn('a', undefined, null, false, '', 'b')).toBe('a b');
   });
 
-  it('merges conflicting tailwind classes', () => {
-    expect(cn('p-4', 'p-2')).toBe('p-2');
+  it('merges conflicting tailwind utilities', () => {
+    expect(cn('p-2', 'p-4')).toBe('p-4');
     expect(cn('text-red-500', 'text-blue-500')).toBe('text-blue-500');
   });
 
-  it('handles arrays', () => {
+  it('accepts arrays', () => {
     expect(cn(['a', 'b'], 'c')).toBe('a b c');
   });
 });

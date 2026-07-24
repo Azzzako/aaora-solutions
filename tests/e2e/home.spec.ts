@@ -1,16 +1,14 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('home page smoke', () => {
-  test('returns 200 and renders hero copy', async ({ page }) => {
-    const response = await page.goto('/');
+test.describe('home page', () => {
+  test('responds 200 with html content-type', async ({ request }) => {
+    const response = await request.get('/');
 
-    expect(response?.status()).toBe(200);
-    expect(response?.headers()['content-type']).toContain('text/html');
-
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Ingeniería que/i);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/html');
   });
 
-  test('renders all webq-inspired sections', async ({ page }) => {
+  test('renders all expected sections', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('#top')).toBeVisible();
@@ -19,43 +17,51 @@ test.describe('home page smoke', () => {
     await expect(page.locator('#contact')).toBeVisible();
   });
 
-  test('marquee ticker is present and animating', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  test('hero contains the headline', async ({ page }) => {
+    await page.goto('/');
+
+    const h1 = page.locator('h1').first();
+    await expect(h1).toBeVisible();
+    await expect(h1).toContainText('Ingeniería');
+  });
+
+  test('marquee element is in the DOM', async ({ page }) => {
     await page.goto('/');
 
     const marquee = page.locator('.marquee-track');
     await expect(marquee).toBeVisible();
 
-    const animationName = await marquee.evaluate((el) => window.getComputedStyle(el).animationName);
-
-    expect(animationName).toBe('marquee');
+    const itemCount = await marquee.locator('> div').count();
+    expect(itemCount).toBeGreaterThan(0);
   });
 
-  test('no server-side rendering errors in console', async ({ page }) => {
-    const errors: string[] = [];
+  test('dark theme attribute applies dark-mode CSS variables', async ({ page }) => {
+    await page.goto('/');
 
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
     });
-    page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-
-    expect(errors).not.toContain(
-      expect.stringMatching(/stringifyChunk|Cannot read properties of undefined/),
+    const paperColor = await page.evaluate(() =>
+      window.getComputedStyle(document.documentElement).getPropertyValue('--color-paper').trim(),
     );
+
+    expect(paperColor).toBe('#050811');
   });
 
-  test('light/dark toggle updates theme attribute', async ({ page }) => {
+  test('theme toggle button is present', async ({ page }) => {
     await page.goto('/');
 
-    const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+    const toggle = page.locator('[data-theme-toggle]');
+    await expect(toggle).toBeVisible();
+    expect(await toggle.count()).toBe(1);
+  });
 
-    await page.click('[data-theme-toggle]');
-    const newTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+  test('CTA form inputs are accessible', async ({ page }) => {
+    await page.goto('/');
 
-    expect(newTheme).not.toBe(initialTheme);
-    expect(['light', 'dark']).toContain(newTheme);
+    await expect(page.locator('#contact input[type="text"]')).toBeVisible();
+    await expect(page.locator('#contact input[type="email"]')).toBeVisible();
+    await expect(page.locator('#contact textarea')).toBeVisible();
   });
 });

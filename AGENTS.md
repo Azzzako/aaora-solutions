@@ -105,12 +105,28 @@ Si alguna respuesta es **no**, dividir antes de commitear.
 
 ## Branching
 
-- `main` — producción, deploys automáticos.
-- `develop` — integración diaria.
+- `main` — producción, deploys automáticos a GitHub Pages.
+- `staging` — pre-producción. Recibe merges desde `develop` después de pasar tests.
+- `develop` — integración diaria. Recibe features y fixes.
 - Features/fixes: `AAO-{slug-en-kebab-case}` desde `develop`.
 - **Naming de rama**: el agente decide el slug kebab-case, máximo 4 palabras, formato `AAO-{slug}`. Al recibir una tarea, anuncia el nombre antes de crear la rama.
 - Squash-merge a `develop` vía PR.
-- `main` se actualiza por merge fast-forward desde `develop` o por release branch.
+- PR `develop` → `staging` requiere pasar tests (CI workflow `test.yml`).
+- PR `staging` → `main` se hace vía deploy flow (ver `## Deploy → Flujo de deploy`).
+
+### Flujo de promoción
+
+```
+feature (AAO-*) ──PR──> develop
+                          │
+                          ├──PR──> staging (CI tests)
+                          │           │
+                          │           ├──PR──> main (deploy a Pages)
+                          │           │           │
+                          │           │           └──> release v{X.Y.Z}
+                          │           │
+                          └──hotfix──> staging ──PR──> main
+```
 
 ### Triggers de deploy soportados en GitHub Pages
 
@@ -158,14 +174,28 @@ Regla operativa:
 Cuando el usuario dice "vamos a deployar", el agente ejecuta de forma autonoma:
 
 1. `git checkout develop && git pull origin develop`
-2. `git checkout main && git pull origin main`
-3. `git merge develop --ff-only` en main
-4. `git push origin main` → dispara workflow en `.github/workflows/deploy.yml`
-5. Monitorear el run con `gh run watch`
-6. Si todo verde, crear release: `gh release create v{X.Y.Z} --generate-notes`
-7. Reportar URL publica al usuario
+2. `git checkout staging && git pull origin staging` — verificar que staging está al día con develop
+3. Si develop tiene commits ahead de staging, abrir PR `develop` → `staging` (con tests CI). Esperar merge.
+4. `git checkout main && git pull origin main`
+5. `git merge staging` en main (FF o `--no-ff` si divergen)
+6. `git push origin main` → dispara workflow en `.github/workflows/deploy.yml` (build + deploy, **sin tests**)
+7. Monitorear el run con `gh run watch`
+8. Si todo verde, crear release: `gh release create v{X.Y.Z} --generate-notes`
+9. Reportar URL publica al usuario
 
 El agente decide que paso ejecutar segun el estado de los remotos. No re-pregunta.
+
+### Tests en CI
+
+Los tests corren **solo en PR a staging**, no en deploy a main:
+
+- Workflow `.github/workflows/test.yml` se dispara en `pull_request` con base `staging`. Ejecuta: format:check, check, vitest, build.
+- Workflow `.github/workflows/deploy.yml` (deploy a Pages) **no corre tests**. Solo build + deploy. Tests ya pasaron en staging.
+
+Regla operativa:
+
+- Si develop tiene commits ahead de staging pero staging no los tiene, el agente debe promoverlos a staging primero (PR + esperar tests verdes) antes de promover a main.
+- Hotfixes urgentes: branch directo desde `main` con prefijo `hotfix-`, PR a `staging` → tests → PR a `main` → deploy. Nunca push directo a `main`.
 
 ### Importancia de deploy
 

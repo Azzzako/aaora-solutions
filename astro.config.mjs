@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://Azzzako.github.io',
-  base: '/',
+  base: '/aaora-solutions',
   integrations: [],
   vite: {
     plugins: [tailwindcss()],

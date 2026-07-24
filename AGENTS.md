@@ -325,8 +325,22 @@ Reglas:
 
 Librerias instaladas y su proposito:
 
-- **shadcn/ui primitives** en `src/components/ui/` (accordion, dialog, tooltip, popover, dropdown-menu, label, input, textarea, select, checkbox, radio-group) - usar via `client:load` island
-- **Lucide icons** via `lucide-react` - importar solo iconos necesarios
-- **cn()** en `@/lib/utils` - merge de clases Tailwind
+- **Componentes Astro propios** en `src/components/ui/` (`display-heading`, `gradient-glow`, `pill-button`, `stat-card-floating`) — componentes `.astro` puros, sin React/shadcn. Cero runtime JS en el cliente.
+- **Iconos inline SVG** — sin libreria externa. Inline en cada componente con `stroke-width="1.6"`, `currentColor`, `aria-hidden="true"`.
+- **cn()** en `@/lib/utils` — merge de clases Tailwind con `tailwind-merge` + `clsx`.
 
-Cuando crees un componente interactivo, **primero buscar en `src/components/ui/`**. Si no esta, anadirlo siguiendo el patron shadcn (Radix primitive + cn + variantes Tailwind v4). Documentar en `DESIGN.md`.
+Cuando crees un componente interactivo, **primero buscar en `src/components/ui/`**. Si no esta, aniadirlo como componente `.astro` siguiendo el patron de los existentes (props tipadas, classes como string plano, slots en lugar de children React). Documentar en `DESIGN.md`.
+
+### Por que NO usamos React/shadcn/lucide-react
+
+Decision deliberada (jul 2026). El proyecto es Astro puro con componentes `.astro`. Razon:
+
+- **Performance**: componentes `.astro` se compilan a HTML estatico en build. Sin hydration JS en cliente.
+- **Bug surface**: `@astrojs/react@6` requiere Vite 8 (rolldown), incompatible con `builtin:vite-react-refresh-wrapper` de Astro 5.18 → `Missing field moduleType` errors en dev. Sin la integracion, este bug desaparece.
+- **Consistencia**: shadcn/lucide eran dead code (cero imports en `src/`). Mejor remover que mantener.
+
+Si en el futuro se necesita interactividad real (cliente state), preferir:
+
+- Web Components via `<script>` en `.astro`
+- Nano Stores para state compartido
+- Solo agregar React si es estrictamente necesario, pin versiones compat.

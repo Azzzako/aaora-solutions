@@ -162,8 +162,8 @@ No usar valores hardcoded (`#ff5a1f`, `rgba(...)` random) directamente en compon
 
 ### Librerias instaladas
 
-- **shadcn/ui primitives** (en `src/components/ui/`): accordion, dialog, tooltip, popover, dropdown-menu, label, input, textarea, select, checkbox, radio-group. React + Radix UI; usar como `client:load` islands en Astro.
-- **Lucide icons** (`lucide-react`): 1000+ iconos tree-shakable. Importar solo el icono usado: `import { ChevronDown } from 'lucide-react'`.
+- **Componentes Astro propios** en `src/components/ui/`: `display-heading`, `gradient-glow`, `pill-button`, `stat-card-floating`. Componentes Astro puros, sin runtime JS.
+- **Iconos inline SVG** — sin libreria externa. SVG en cada componente con `stroke-width="1.6"`, `currentColor`.
 - **cn() helper** (`src/lib/utils.ts`): combinar clases Tailwind con merge de `tailwind-merge`.
 
 ### Path alias

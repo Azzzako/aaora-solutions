@@ -86,16 +86,19 @@ Escala Tailwind default. No custom. Usar `4`/`6`/`8`/`12`/`16`/`24`/`32` segun j
 
 ## Border radius
 
-| Token           | Valor    | Uso                             |
-| --------------- | -------- | ------------------------------- |
-| `--radius-none` | `0`      | Tags, badges, code, separadores |
-| `--radius-sm`   | `4px`    | Inputs, checkboxes              |
-| `--radius-md`   | `8px`    | Cards, secciones                |
-| `--radius-full` | `9999px` | Pills, botones, avatares        |
+| Token           | Valor    | Uso                                       |
+| --------------- | -------- | ----------------------------------------- |
+| `--radius-none` | `0`      | Tags, badges, code, separadores           |
+| `--radius-sm`   | `4px`    | Inputs, checkboxes                        |
+| `--radius-md`   | `8px`    | Cards, secciones                          |
+| `--radius-lg`   | `16px`   | Cards destacadas de landing (hero, stats) |
+| `--radius-full` | `9999px` | Pills, botones, avatares                  |
 
 **Prohibido** `rounded-2xl` o mayor — rompe el lenguaje visual tech minimal.
 
-Acceso via Tailwind classes `rounded-none`, `rounded-sm`, `rounded` (md), `rounded-full`.
+Excepcion: `--radius-lg` solo permitido en cards de landing hero (hero-webq, stat-card-floating). Resto del sistema sigue en `--radius-md`.
+
+Acceso via Tailwind classes `rounded-none`, `rounded-sm`, `rounded` (md), `rounded-lg`, `rounded-full`.
 
 ---
 
@@ -109,7 +112,26 @@ Maximo permitido:
 
 En dark mode: `0 1px 2px rgba(0,0,0,0.4)`. Cualquier otra sombra requiere revision.
 
+Excepcion para landing hero:
+
+```css
+--shadow-glow-accent: 0 0 80px -20px rgb(20 184 166 / 0.25);
+--shadow-glow-accent-dark: 0 0 80px -20px rgb(45 212 191 / 0.35);
+```
+
+Uso restringido a `gradient-glow.astro` (fondo ambient) y `display-heading` con variante `glow`. No aplicar a cards de contenido normal.
+
 Preferir `border-border-strong` + `bg-paper-subtle` antes que sombras.
+
+## Gradientes
+
+| Token               | Valor                                                              | Uso                                                     |
+| ------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
+| `--gradient-accent` | `linear-gradient(135deg, #ff5a8a 0%, #ff7a3d 100%)`                | Solo en `.text-gradient` (heading decorativo "Agency.") |
+| `--gradient-glow-1` | `radial-gradient(circle, rgb(20 184 166 / 0.35), transparent 70%)` | Blob glow ambient teal                                  |
+| `--gradient-glow-2` | `radial-gradient(circle, rgb(168 85 247 / 0.25), transparent 70%)` | Blob glow ambient purpura (esquinas)                    |
+
+Aplicar via clases Tailwind `text-gradient` y componentes `gradient-glow`.
 
 ---
 

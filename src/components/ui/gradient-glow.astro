@@ -1,0 +1,39 @@
+---
+type Variant = 'teal' | 'purple' | 'dual';
+
+interface Props {
+  variant?: Variant;
+  class?: string;
+}
+
+const { variant = 'teal', class: className = '' } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    'pointer-events-none absolute inset-0 -z-10 overflow-hidden',
+    className,
+  ]}
+>
+  {
+    variant === 'teal' && (
+      <div class="gradient-glow absolute right-0 top-0 h-[500px] w-[500px] rounded-full opacity-70 animate-[float-slow_12s_ease-in-out_infinite]" />
+    )
+  }
+
+  {
+    variant === 'purple' && (
+      <div class="gradient-glow-purple absolute left-0 top-0 h-[600px] w-[600px] rounded-full opacity-60 animate-[float-slow_15s_ease-in-out_infinite]" />
+    )
+  }
+
+  {
+    variant === 'dual' && (
+      <>
+        <div class="gradient-glow absolute -left-32 -top-32 h-[600px] w-[600px] rounded-full opacity-70 animate-[float-slow_14s_ease-in-out_infinite]" />
+        <div class="gradient-glow-purple absolute -right-40 top-1/4 h-[700px] w-[700px] rounded-full opacity-50 animate-[float-slow_18s_ease-in-out_infinite_2s]" />
+      </>
+    )
+  }
+</div>

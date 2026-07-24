@@ -1,0 +1,40 @@
+---
+type Variant = 'solid' | 'outline' | 'ghost';
+type Size = 'sm' | 'md' | 'lg';
+
+interface Props {
+  href?: string;
+  variant?: Variant;
+  size?: Size;
+  class?: string;
+}
+
+const { href, variant = 'solid', size = 'md', class: className = '' } = Astro.props;
+
+const sizeMap: Record<Size, string> = {
+  sm: 'px-4 py-2 text-xs',
+  md: 'px-5 py-2.5 text-sm',
+  lg: 'px-7 py-3.5 text-base',
+};
+
+const variantMap: Record<Variant, string> = {
+  solid: 'bg-ink text-paper hover:bg-accent',
+  outline: 'border border-ink/15 text-ink hover:border-ink hover:bg-ink/5',
+  ghost: 'text-ink hover:bg-ink/5',
+};
+
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  class:list={[
+    'inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight transition-all duration-150 ease-out',
+    'outline-2 outline-offset-2 outline-transparent focus-visible:outline-accent',
+    sizeMap[size],
+    variantMap[variant],
+    className,
+  ]}
+>
+  <slot />
+</Tag>

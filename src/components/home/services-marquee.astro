@@ -1,0 +1,32 @@
+---
+const items = [
+  'Cloud Architecture',
+  'Desarrollo a medida',
+  'Ciberseguridad',
+  'Data & Analytics',
+  'Operaciones 24/7',
+  'Migración',
+  'DevOps',
+  'AI Integrations',
+];
+
+const doubled = [...items, ...items];
+---
+
+<section
+  aria-label="Servicios clave"
+  class="relative isolate overflow-hidden border-y border-border bg-paper-subtle py-6"
+>
+  <div class="marquee-track gap-8 px-6 font-mono text-sm uppercase tracking-[0.18em] text-muted">
+    {
+      doubled.map((label) => (
+        <div class="flex shrink-0 items-center gap-8">
+          <span class="text-ink/70">{label}</span>
+          <span class="text-accent" aria-hidden="true">
+            +
+          </span>
+        </div>
+      ))
+    }
+  </div>
+</section>

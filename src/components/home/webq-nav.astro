@@ -1,0 +1,73 @@
+---
+import ThemeToggle from '../ThemeToggle.astro';
+
+const links = [
+  { href: '#services', label: 'Servicios' },
+  { href: '#work', label: 'Casos' },
+  { href: '#process', label: 'Proceso' },
+  { href: '#contact', label: 'Contacto' },
+];
+---
+
+<nav
+  data-nav
+  class="fixed inset-x-0 top-0 z-50 mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6 transition-all duration-300"
+>
+  <a href="#top" class="flex items-center gap-2 font-semibold tracking-tight">
+    <span
+      class="grid h-8 w-8 place-items-center rounded-md bg-ink font-mono text-sm text-paper"
+      aria-hidden="true">a</span
+    >
+    <span>aaora<span class="text-accent">.</span></span>
+  </a>
+
+  <ul class="hidden items-center gap-7 md:flex">
+    {
+      links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            class="text-xs font-medium uppercase tracking-[0.14em] text-muted transition hover:text-ink"
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="flex items-center gap-2">
+    <a
+      href="#contact"
+      class="hidden rounded-full border border-ink/15 px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-ink transition hover:border-ink hover:bg-ink/5 md:inline-flex"
+    >
+      Agendar demo
+    </a>
+    <ThemeToggle />
+    <button
+      class="grid h-10 w-10 place-items-center rounded-full bg-ink/5 md:hidden"
+      aria-label="Abrir menú"
+      data-menu-toggle
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+      >
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<style>
+  :global(.nav-shrunk) {
+    height: 56px !important;
+    backdrop-filter: blur(14px);
+    background: color-mix(in oklab, var(--color-paper) 78%, transparent);
+    border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
+  }
+</style>

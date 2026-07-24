@@ -1,0 +1,47 @@
+---
+const customers = [
+  { name: 'Helix', sector: 'Healthtech' },
+  { name: 'NovaPay', sector: 'Fintech' },
+  { name: 'Atlas Logistics', sector: 'Supply chain' },
+  { name: 'Meridian', sector: 'SaaS B2B' },
+  { name: 'Pulse', sector: 'AI tools' },
+  { name: 'Quanta', sector: 'IoT' },
+];
+---
+
+<section id="customers" class="relative isolate py-24 md:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <header class="mb-12 flex flex-col items-center gap-4 text-center">
+      <p
+        data-animate="fade"
+        class="inline-flex w-fit items-center gap-2 rounded-full border border-ink/10 bg-paper px-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-muted"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+        Clientes
+      </p>
+      <h2
+        data-animate="split"
+        class="max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight md:text-5xl"
+      >
+        Equipos que <span class="text-gradient">confían</span> en nosotros.
+      </h2>
+    </header>
+
+    <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      {
+        customers.map((c) => (
+          <li
+            data-animate="stagger"
+            class="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border border-border bg-paper p-4 text-center transition hover:border-accent/40 hover:bg-paper-subtle"
+          >
+            <span class="grid h-10 w-10 place-items-center rounded-full bg-accent-soft font-mono text-sm font-semibold text-accent">
+              {c.name.charAt(0)}
+            </span>
+            <span class="text-sm font-medium text-ink">{c.name}</span>
+            <span class="text-xs text-muted">{c.sector}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

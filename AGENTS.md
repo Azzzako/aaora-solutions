@@ -185,6 +185,78 @@ Reglas:
 - Muestra el output al usuario y espera confirmación explícita antes de `git push` y `gh pr create`.
 - Sin build verde, sin push.
 
+### Test gate pre-PR
+
+- Antes de declarar un commit como "listo para PR", el agente debe ejecutar la suite de tests correspondiente.
+- `bun run test` (unit/component via Vitest) debe pasar.
+- Si la feature toca rutas/paginas: `bun run test:e2e` (smoke E2E via Playwright) debe pasar.
+- Sin tests verdes, sin push.
+
+### Lesson: build verde != runtime verde
+
+**Sintoma observado (jul 2026)**: PR con `bun run build` verde desplego cambios que en `bun run dev` lanzaban `TypeError: Cannot read properties of undefined (reading 'length')` en `node_modules/astro/dist/runtime/server/render/common.js:94` (funcion `stringifyChunk` del streaming SSR renderer).
+
+**Causa raiz (parcial)**: el plugin `builtin:vite-react-refresh-wrapper` falla en modo dev con `Missing field moduleType` al transformar archivos que no son JSX. Esto puede romper el stream SSR y hacer que `stringifyChunk` reciba chunks undefined.
+
+**Reglas preventivas**:
+
+1. **Nunca** usar componentes dinamicos `<Tag>` con `class:list` computado en `.astro`. Preferir switch explicito:
+   ```astro
+   {
+     as === 'h1' && (
+       <h1 class={classes}>
+         <slot />
+       </h1>
+     )
+   }
+   {
+     as === 'h2' && (
+       <h2 class={classes}>
+         <slot />
+       </h2>
+     )
+   }
+   ```
+2. **Siempre** smoke-testear con `bun run dev` + `curl localhost:4321/<base>/` despues de tocar componentes `.astro`. Un build verde no es suficiente.
+3. **Calcular classes como string plano** (`[...].filter(Boolean).join(' ')`) en lugar de `class:list={[...]}`. Reduce superficie de bugs del renderer.
+4. Si se anade una nueva dependencia runtime que tenga plugin Vite (ej. otra UI lib), verificar primero que su plugin no rompe el SSR en dev.
+
+### Tests como red de seguridad
+
+Tipos de test requeridos segun scope:
+
+| Scope                       | Test type                             | Comando            |
+| --------------------------- | ------------------------------------- | ------------------ |
+| Cambio en logica de negocio | Unit (Vitest)                         | `bun run test`     |
+| Componente UI nuevo         | Component (Vitest + @testing-library) | `bun run test`     |
+| Cambio en ruta/pagina       | Smoke E2E (Playwright)                | `bun run test:e2e` |
+| Cambio en SSR / streaming   | E2E + render check                    | `bun run test:e2e` |
+
+Configuracion actual:
+
+- **Vitest** para unit + component (env: `happy-dom`).
+- **Playwright** para E2E (chromium headless contra `bun run preview` automatico via `webServer` config).
+- Tests viven en `tests/unit/` y `tests/e2e/`. Co-located `.test.ts` tambien aceptable para unit.
+
+Comandos:
+
+- `bun run test` — Vitest run (single pass)
+- `bun run test:watch` — Vitest en watch mode
+- `bun run test:coverage` — Vitest con coverage v8
+- `bun run test:e2e` — Playwright test (arranca `bun run preview` automaticamente)
+- `bun run test:e2e:install` — instala Chromium para Playwright (solo primera vez)
+
+Tests existentes (referencia):
+
+- `tests/unit/cn.test.ts` — unit del helper `cn()` con clsx + tailwind-merge.
+- `tests/e2e/home.spec.ts` — smoke E2E: HTTP 200, secciones visibles, marquee anima, theme toggle, sin errores de SSR en consola.
+
+Cosas a tener en cuenta al escribir tests:
+
+- Tests E2E deben correr contra el build de produccion (`bun run preview`), no contra `bun run dev`. Esto captura bugs que solo aparecen en el SSR stream de prod.
+- Para tests que dependen de animaciones, usar `await page.emulateMedia({ reducedMotion: 'no-preference' })` antes del goto.
+- `@testing-library/astro` se puede agregar mas adelante para tests de componentes `.astro` con jsdom/happy-dom; por ahora solo unit tests de `.ts`.
+
 ---
 
 ## Code style
@@ -253,8 +325,22 @@ Reglas:
 
 Librerias instaladas y su proposito:
 
-- **shadcn/ui primitives** en `src/components/ui/` (accordion, dialog, tooltip, popover, dropdown-menu, label, input, textarea, select, checkbox, radio-group) - usar via `client:load` island
-- **Lucide icons** via `lucide-react` - importar solo iconos necesarios
-- **cn()** en `@/lib/utils` - merge de clases Tailwind
+- **Componentes Astro propios** en `src/components/ui/` (`display-heading`, `gradient-glow`, `pill-button`, `stat-card-floating`) — componentes `.astro` puros, sin React/shadcn. Cero runtime JS en el cliente.
+- **Iconos inline SVG** — sin libreria externa. Inline en cada componente con `stroke-width="1.6"`, `currentColor`, `aria-hidden="true"`.
+- **cn()** en `@/lib/utils` — merge de clases Tailwind con `tailwind-merge` + `clsx`.
 
-Cuando crees un componente interactivo, **primero buscar en `src/components/ui/`**. Si no esta, anadirlo siguiendo el patron shadcn (Radix primitive + cn + variantes Tailwind v4). Documentar en `DESIGN.md`.
+Cuando crees un componente interactivo, **primero buscar en `src/components/ui/`**. Si no esta, aniadirlo como componente `.astro` siguiendo el patron de los existentes (props tipadas, classes como string plano, slots en lugar de children React). Documentar en `DESIGN.md`.
+
+### Por que NO usamos React/shadcn/lucide-react
+
+Decision deliberada (jul 2026). El proyecto es Astro puro con componentes `.astro`. Razon:
+
+- **Performance**: componentes `.astro` se compilan a HTML estatico en build. Sin hydration JS en cliente.
+- **Bug surface**: `@astrojs/react@6` requiere Vite 8 (rolldown), incompatible con `builtin:vite-react-refresh-wrapper` de Astro 5.18 → `Missing field moduleType` errors en dev. Sin la integracion, este bug desaparece.
+- **Consistencia**: shadcn/lucide eran dead code (cero imports en `src/`). Mejor remover que mantener.
+
+Si en el futuro se necesita interactividad real (cliente state), preferir:
+
+- Web Components via `<script>` en `.astro`
+- Nano Stores para state compartido
+- Solo agregar React si es estrictamente necesario, pin versiones compat.

@@ -138,6 +138,16 @@ Cualquier componente nuevo debe responder a los tokens listados arriba. Si neces
 
 No usar valores hardcoded (`#ff5a1f`, `rgba(...)` random) directamente en componentes.
 
+### Librerias instaladas
+
+- **shadcn/ui primitives** (en `src/components/ui/`): accordion, dialog, tooltip, popover, dropdown-menu, label, input, textarea, select, checkbox, radio-group. React + Radix UI; usar como `client:load` islands en Astro.
+- **Lucide icons** (`lucide-react`): 1000+ iconos tree-shakable. Importar solo el icono usado: `import { ChevronDown } from 'lucide-react'`.
+- **cn() helper** (`src/lib/utils.ts`): combinar clases Tailwind con merge de `tailwind-merge`.
+
+### Path alias
+
+`@/*` mapea a `src/*`. Usar en imports de utilities y componentes UI.
+
 ---
 
 ## Como extender el sistema

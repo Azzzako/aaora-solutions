@@ -248,3 +248,13 @@ Reglas:
 - Si necesitas un token nuevo (color, espaciado, radio), añadirlo primero a `DESIGN.md` y a `src/styles/global.css` `@theme`
 - El modo oscuro se activa via atributo `data-theme="dark"` en `<html>` con persistencia en `localStorage` (`aaora-theme`)
 - Componente de toggle vive en `src/components/ThemeToggle.astro`
+
+### Librerias UI
+
+Librerias instaladas y su proposito:
+
+- **shadcn/ui primitives** en `src/components/ui/` (accordion, dialog, tooltip, popover, dropdown-menu, label, input, textarea, select, checkbox, radio-group) - usar via `client:load` island
+- **Lucide icons** via `lucide-react` - importar solo iconos necesarios
+- **cn()** en `@/lib/utils` - merge de clases Tailwind
+
+Cuando crees un componente interactivo, **primero buscar en `src/components/ui/`**. Si no esta, anadirlo siguiendo el patron shadcn (Radix primitive + cn + variantes Tailwind v4). Documentar en `DESIGN.md`.

@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://Azzzako.github.io',
-  base: '/aaora-solutions',
+  base: '/',
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

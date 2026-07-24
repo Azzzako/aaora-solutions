@@ -18,7 +18,10 @@ const stats: Stat[] = [
   >
     {
       stats.map((s, i) => (
-        <div class:list={['flex flex-col gap-2 md:px-6', i > 0 && 'md:pl-6']} data-animate="stagger">
+        <div
+          class:list={['flex flex-col gap-2 md:px-6', i > 0 && 'md:pl-6']}
+          data-animate="stagger"
+        >
           <span class="font-mono text-3xl font-semibold tracking-tight text-ink md:text-4xl">
             {s.value}
           </span>

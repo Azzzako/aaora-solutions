@@ -11,10 +11,7 @@ const { variant = 'teal', class: className = '' } = Astro.props;
 
 <div
   aria-hidden="true"
-  class:list={[
-    'pointer-events-none absolute inset-0 -z-10 overflow-hidden',
-    className,
-  ]}
+  class:list={['pointer-events-none absolute inset-0 -z-10 overflow-hidden', className]}
 >
   {
     variant === 'teal' && (

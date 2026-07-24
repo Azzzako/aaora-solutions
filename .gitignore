@@ -6,3 +6,8 @@ dist
 .DS_Store
 *.log
 .vscode
+
+# Test artifacts
+test-results
+playwright-report
+coverage

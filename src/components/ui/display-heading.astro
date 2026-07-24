@@ -1,0 +1,59 @@
+---
+type Variant = 'display' | 'hero' | 'section' | 'subsection';
+type Gradient = 'none' | 'accent';
+
+interface Props {
+  as?: 'h1' | 'h2' | 'h3' | 'h4';
+  variant?: Variant;
+  gradient?: Gradient;
+  class?: string;
+}
+
+const {
+  as = 'h2',
+  variant = 'section',
+  gradient = 'none',
+  class: className = '',
+} = Astro.props as Props;
+
+const variantClass: Record<Variant, string> = {
+  display:
+    'text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[0.95] tracking-[-0.04em]',
+  hero: 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.02] tracking-[-0.03em]',
+  section: 'text-3xl sm:text-4xl md:text-5xl font-semibold leading-[1.1] tracking-tight',
+  subsection: 'text-xl sm:text-2xl font-semibold leading-tight tracking-tight',
+};
+
+const classes = [variantClass[variant], gradient === 'accent' ? 'text-gradient' : '', className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  as === 'h1' && (
+    <h1 class={classes}>
+      <slot />
+    </h1>
+  )
+}
+{
+  as === 'h2' && (
+    <h2 class={classes}>
+      <slot />
+    </h2>
+  )
+}
+{
+  as === 'h3' && (
+    <h3 class={classes}>
+      <slot />
+    </h3>
+  )
+}
+{
+  as === 'h4' && (
+    <h4 class={classes}>
+      <slot />
+    </h4>
+  )
+}

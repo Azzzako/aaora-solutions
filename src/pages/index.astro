@@ -1,20 +1,18 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
-import Services from "../components/Services.astro";
-import Process from "../components/Process.astro";
-import Showcase from "../components/Showcase.astro";
-import Tech from "../components/Tech.astro";
-import Testimonials from "../components/Testimonials.astro";
-import Cta from "../components/Cta.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroWebq from '../components/home/hero-webq.astro';
+import ServicesMarquee from '../components/home/services-marquee.astro';
+import ServicesList from '../components/home/services-list.astro';
+import StatsRow from '../components/home/stats-row.astro';
+import Customers from '../components/home/customers.astro';
+import Cta from '../components/Cta.astro';
 ---
 
 <BaseLayout>
-  <Hero />
-  <Services />
-  <Process />
-  <Showcase />
-  <Tech />
-  <Testimonials />
+  <HeroWebq />
+  <ServicesMarquee />
+  <ServicesList />
+  <StatsRow />
+  <Customers />
   <Cta />
 </BaseLayout>

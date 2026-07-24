@@ -20,19 +20,19 @@ Sin punto final en la descripción. Verbo en infinitivo.
 
 ### Tipos permitidos
 
-| Tipo | Descripción |
-|---|---|
-| feat | Nueva funcionalidad |
-| fix | Corrección de errores |
-| refactor | Mejora interna sin cambiar comportamiento |
-| perf | Optimización de rendimiento |
-| docs | Cambios en documentación |
-| style | Cambios de formato sin afectar lógica |
-| test | Agregar o modificar pruebas |
-| build | Cambios de compilación |
-| ci | Cambios de integración o despliegue continuo |
-| chore | Mantenimiento |
-| revert | Revertir commit anterior |
+| Tipo     | Descripción                                  |
+| -------- | -------------------------------------------- |
+| feat     | Nueva funcionalidad                          |
+| fix      | Corrección de errores                        |
+| refactor | Mejora interna sin cambiar comportamiento    |
+| perf     | Optimización de rendimiento                  |
+| docs     | Cambios en documentación                     |
+| style    | Cambios de formato sin afectar lógica        |
+| test     | Agregar o modificar pruebas                  |
+| build    | Cambios de compilación                       |
+| ci       | Cambios de integración o despliegue continuo |
+| chore    | Mantenimiento                                |
+| revert   | Revertir commit anterior                     |
 
 ### Scope
 
@@ -64,6 +64,7 @@ Siempre que sea posible, especifica el módulo afectado. Ejemplos:
 ### Permisos git
 
 **Libre sin autorización**:
+
 - `git status`
 - `git diff`
 - `git add`
@@ -71,6 +72,7 @@ Siempre que sea posible, especifica el módulo afectado. Ejemplos:
 - `git commit`
 
 **Requiere autorización explícita por tarea**:
+
 - `git push`
 - `git push --force`
 - `git reset --hard`
@@ -110,6 +112,69 @@ Si alguna respuesta es **no**, dividir antes de commitear.
 - Squash-merge a `develop` vía PR.
 - `main` se actualiza por merge fast-forward desde `develop` o por release branch.
 
+### Triggers de deploy soportados en GitHub Pages
+
+- **Tags `v*` NO soportan deploy** a GitHub Pages. La protection rule del environment auto-creado bloquea refs no-branch.
+- Para tag-based deploy, usar Pages con `peaceiris/actions-gh-pages` en rama `gh-pages`.
+- Workflow oficial con `actions/deploy-pages@v4` solo acepta `push` a branch o `workflow_dispatch` (manual desde la UI).
+- Default `on: push: branches: [main]` es la opción más robusta para repos pequeños.
+
+---
+
+## Deploy
+
+### Flujo de deploy
+
+Cuando el usuario dice "vamos a deployar", el agente ejecuta de forma autonoma:
+
+1. `git checkout develop && git pull origin develop`
+2. `git checkout main && git pull origin main`
+3. `git merge develop --ff-only` en main
+4. `git push origin main` → dispara workflow en `.github/workflows/deploy.yml`
+5. Monitorear el run con `gh run watch`
+6. Si todo verde, crear release: `gh release create v{X.Y.Z} --generate-notes`
+7. Reportar URL publica al usuario
+
+El agente decide que paso ejecutar segun el estado de los remotos. No re-pregunta.
+
+### Importancia de deploy
+
+El agente evalúa commits acumulados en develop y avisa al usuario cuando detecta cambios **deploy-worthy**. Criterios:
+
+- **Deploy-worthy** (cualquiera activa):
+  - `feat:` nuevo
+  - `fix:` bug user-visible
+  - `perf:` mejora medible
+  - `refactor:` que afecte UI o render
+  - Cambios en `astro.config`, `package.json` (deps runtime), Tailwind/PostCSS, contenido de secciones (`/src/components`)
+
+- **NO deploy-worthy** (sigue local en develop):
+  - Solo `docs(agents)` puro
+  - `chore(deps)` con cambios menores (lockfile pequeno, devDeps)
+  - Cambios en `.md` de documentacion sin impacto de runtime
+
+El agente informa antes de proponer deploy. El usuario decide.
+
+### Versionado semantico
+
+El agente decide el bump de version al crear el release segun la naturaleza del changeset develop → main:
+
+| Bump              | Cuando                                                                         |
+| ----------------- | ------------------------------------------------------------------------------ |
+| **MAJOR** (X.0.0) | Rediseño total, eliminacion de seccion, breaking change de layout o estructura |
+| **MINOR** (0.X.0) | Nueva seccion, feature nueva, overhaul de copy, nueva dependencia runtime      |
+| **PATCH** (0.0.X) | Fix de copy, ajuste de estilo, dep patch, hotfix de tipo o animaciones         |
+
+Reglas:
+
+- Primer release publico arranca en **0.1.0** (pre-1.0).
+- El agente cuenta commits desde el ultimo tag para estimar el bump:
+  - Solo `fix`, `style`, `chore(deps)` patch → PATCH
+  - Cualquier `feat`, `refactor` UI, nueva seccion → MINOR
+  - Elimina o rompe algo → MAJOR
+- Comando: `gh release create v{X.Y.Z} --generate-notes`
+- Si hay dudas, escala al usuario con propuesta antes de crear el tag.
+
 ---
 
 ## Flujo de trabajo
@@ -120,14 +185,162 @@ Si alguna respuesta es **no**, dividir antes de commitear.
 - Muestra el output al usuario y espera confirmación explícita antes de `git push` y `gh pr create`.
 - Sin build verde, sin push.
 
+### Test gate pre-PR
+
+- Antes de declarar un commit como "listo para PR", el agente debe ejecutar la suite de tests correspondiente.
+- `bun run test` (unit/component via Vitest) debe pasar.
+- Si la feature toca rutas/paginas: `bun run test:e2e` (smoke E2E via Playwright) debe pasar.
+- Sin tests verdes, sin push.
+
+### Lesson: build verde != runtime verde
+
+**Sintoma observado (jul 2026)**: PR con `bun run build` verde desplego cambios que en `bun run dev` lanzaban `TypeError: Cannot read properties of undefined (reading 'length')` en `node_modules/astro/dist/runtime/server/render/common.js:94` (funcion `stringifyChunk` del streaming SSR renderer).
+
+**Causa raiz (parcial)**: el plugin `builtin:vite-react-refresh-wrapper` falla en modo dev con `Missing field moduleType` al transformar archivos que no son JSX. Esto puede romper el stream SSR y hacer que `stringifyChunk` reciba chunks undefined.
+
+**Reglas preventivas**:
+
+1. **Nunca** usar componentes dinamicos `<Tag>` con `class:list` computado en `.astro`. Preferir switch explicito:
+   ```astro
+   {
+     as === 'h1' && (
+       <h1 class={classes}>
+         <slot />
+       </h1>
+     )
+   }
+   {
+     as === 'h2' && (
+       <h2 class={classes}>
+         <slot />
+       </h2>
+     )
+   }
+   ```
+2. **Siempre** smoke-testear con `bun run dev` + `curl localhost:4321/<base>/` despues de tocar componentes `.astro`. Un build verde no es suficiente.
+3. **Calcular classes como string plano** (`[...].filter(Boolean).join(' ')`) en lugar de `class:list={[...]}`. Reduce superficie de bugs del renderer.
+4. Si se anade una nueva dependencia runtime que tenga plugin Vite (ej. otra UI lib), verificar primero que su plugin no rompe el SSR en dev.
+
+### Tests como red de seguridad
+
+Tipos de test requeridos segun scope:
+
+| Scope                       | Test type                             | Comando            |
+| --------------------------- | ------------------------------------- | ------------------ |
+| Cambio en logica de negocio | Unit (Vitest)                         | `bun run test`     |
+| Componente UI nuevo         | Component (Vitest + @testing-library) | `bun run test`     |
+| Cambio en ruta/pagina       | Smoke E2E (Playwright)                | `bun run test:e2e` |
+| Cambio en SSR / streaming   | E2E + render check                    | `bun run test:e2e` |
+
+Configuracion actual:
+
+- **Vitest** para unit + component (env: `happy-dom`).
+- **Playwright** para E2E (chromium headless contra `bun run preview` automatico via `webServer` config).
+- Tests viven en `tests/unit/` y `tests/e2e/`. Co-located `.test.ts` tambien aceptable para unit.
+
+Comandos:
+
+- `bun run test` — Vitest run (single pass)
+- `bun run test:watch` — Vitest en watch mode
+- `bun run test:coverage` — Vitest con coverage v8
+- `bun run test:e2e` — Playwright test (arranca `bun run preview` automaticamente)
+- `bun run test:e2e:install` — instala Chromium para Playwright (solo primera vez)
+
+Tests existentes (referencia):
+
+- `tests/unit/cn.test.ts` — unit del helper `cn()` con clsx + tailwind-merge.
+- `tests/e2e/home.spec.ts` — smoke E2E: HTTP 200, secciones visibles, marquee anima, theme toggle, sin errores de SSR en consola.
+
+Cosas a tener en cuenta al escribir tests:
+
+- Tests E2E deben correr contra el build de produccion (`bun run preview`), no contra `bun run dev`. Esto captura bugs que solo aparecen en el SSR stream de prod.
+- Para tests que dependen de animaciones, usar `await page.emulateMedia({ reducedMotion: 'no-preference' })` antes del goto.
+- `@testing-library/astro` se puede agregar mas adelante para tests de componentes `.astro` con jsdom/happy-dom; por ahora solo unit tests de `.ts`.
+
 ---
 
 ## Code style
 
-Pendiente de definir.
+Formatter único: **Prettier 3** con `prettier-plugin-astro`.
+
+### Configuración (`.prettierrc.json`)
+
+- `semi`: true
+- `singleQuote`: true (JS/TS; atributos HTML en `.astro` siguen double quotes)
+- `tabWidth`: 2
+- `useTabs`: false
+- `trailingComma`: all
+- `printWidth`: 100
+- `plugins`: `prettier-plugin-astro`
+
+### Ignorados (`.prettierignore`)
+
+`node_modules`, `.astro`, `dist`, `public`, `bun.lock`/`bun.lockb`, `*.min.js`.
+
+### Comandos
+
+- `bun run format` — aplica formato sobre todo
+- `bun run format:check` — verifica sin modificar (CI-friendly)
+
+### Reglas
+
+- Antes de commitear, correr `bun run format:check`. Si falla, `bun run format`.
+- Atributos HTML en `.astro` se formatean con comillas dobles (estándar del plugin).
+- Names: archivos `kebab-case` (`hero.astro`, `services.astro`); componentes Astro `PascalCase.astro` para componentes reusables, `kebab-case.astro` para secciones de página (convención del proyecto: todo está en `kebab-case.astro` actualmente).
+- Imports: orden alfabético dentro de cada grupo (externo → interno → relativo).
+- TypeScript: `strict` mode activado via `astro/tsconfigs/strict`.
+- No usar `any` salvo justificación explícita.
+- No usar `console.log` olvidables — preferir `console.warn` o `console.error` para problemas, o eliminarlos antes de commitear.
+
+### Verificación pre-PR (junto al build)
+
+`bun run format:check` debe pasar antes del push. Si no, ejecutar `bun run format` y revisar el diff antes de commitear.
 
 ---
 
 ## Push policy
 
 Push solo con autorización explícita del usuario para la tarea actual. Confirmar antes de `git push`, `gh pr create`, `gh pr merge` y `gh repo create`.
+
+---
+
+## Design system
+
+Antes de crear cualquier componente UI nuevo o modificar estilos existentes, **consultar `DESIGN.md`** (raíz del proyecto). Ese archivo define:
+
+- Paleta de colores (tokens CSS variables) con variantes light + dark
+- Tipografía (sans Inter, mono JetBrains Mono)
+- Border radius, sombras, espaciado
+- Tokens semánticos (success, warning, danger, info)
+
+Reglas:
+
+- **Nunca** usar valores de color hardcoded (`#14b8a6`, `rgba(...)` directo en componentes)
+- Usar siempre las clases Tailwind que resuelven a tokens: `bg-paper`, `text-ink`, `text-muted`, `bg-accent`, `border-border`, etc.
+- Si necesitas un token nuevo (color, espaciado, radio), añadirlo primero a `DESIGN.md` y a `src/styles/global.css` `@theme`
+- El modo oscuro se activa via atributo `data-theme="dark"` en `<html>` con persistencia en `localStorage` (`aaora-theme`)
+- Componente de toggle vive en `src/components/ThemeToggle.astro`
+
+### Librerias UI
+
+Librerias instaladas y su proposito:
+
+- **Componentes Astro propios** en `src/components/ui/` (`display-heading`, `gradient-glow`, `pill-button`, `stat-card-floating`) — componentes `.astro` puros, sin React/shadcn. Cero runtime JS en el cliente.
+- **Iconos inline SVG** — sin libreria externa. Inline en cada componente con `stroke-width="1.6"`, `currentColor`, `aria-hidden="true"`.
+- **cn()** en `@/lib/utils` — merge de clases Tailwind con `tailwind-merge` + `clsx`.
+
+Cuando crees un componente interactivo, **primero buscar en `src/components/ui/`**. Si no esta, aniadirlo como componente `.astro` siguiendo el patron de los existentes (props tipadas, classes como string plano, slots en lugar de children React). Documentar en `DESIGN.md`.
+
+### Por que NO usamos React/shadcn/lucide-react
+
+Decision deliberada (jul 2026). El proyecto es Astro puro con componentes `.astro`. Razon:
+
+- **Performance**: componentes `.astro` se compilan a HTML estatico en build. Sin hydration JS en cliente.
+- **Bug surface**: `@astrojs/react@6` requiere Vite 8 (rolldown), incompatible con `builtin:vite-react-refresh-wrapper` de Astro 5.18 → `Missing field moduleType` errors en dev. Sin la integracion, este bug desaparece.
+- **Consistencia**: shadcn/lucide eran dead code (cero imports en `src/`). Mejor remover que mantener.
+
+Si en el futuro se necesita interactividad real (cliente state), preferir:
+
+- Web Components via `<script>` en `.astro`
+- Nano Stores para state compartido
+- Solo agregar React si es estrictamente necesario, pin versiones compat.

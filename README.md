@@ -12,6 +12,7 @@ Landing page para consultora TI construida con **Astro 5**, **Tailwind v4**, **G
 | Smooth scroll | Lenis + ticker GSAP |
 | Lenguaje | TypeScript (strict) |
 | Tipografía | Inter (Google Fonts) |
+| Gestor | bun (lockfile `bun.lock`) |
 
 ## Estructura
 
@@ -61,11 +62,13 @@ Iconos SVG inlineados en cada componente. Se usan paths simples (`stroke`) para 
 
 ## Scripts
 
+Gestor de paquetes: **bun** ([instalar](https://bun.sh)).
+
 ```bash
-npm install   # instalar dependencias
-npm run dev   # servidor en http://localhost:4321
-npm run build # build estático en ./dist
-npm run preview
+bun install      # instalar dependencias
+bun run dev      # servidor en http://localhost:4321
+bun run build    # build estático en ./dist
+bun run preview
 ```
 
 ## Animaciones
@@ -85,7 +88,7 @@ Build estático en `./dist`. Compatible con:
 
 - **Vercel**: `vercel --prod`
 - **Netlify**: arrastrar `dist/` o conectar repo
-- **Cloudflare Pages**: build cmd `npm run build`, output `dist`
+- **Cloudflare Pages**: build cmd `bun run build`, output `dist`
 - **GitHub Pages**: subir `dist/` (workflow incluido si se requiere)
 
 ## Flujo Git

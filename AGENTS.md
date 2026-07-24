@@ -119,6 +119,36 @@ Si alguna respuesta es **no**, dividir antes de commitear.
 - Workflow oficial con `actions/deploy-pages@v4` solo acepta `push` a branch o `workflow_dispatch` (manual desde la UI).
 - Default `on: push: branches: [main]` es la opción más robusta para repos pequeños.
 
+### Astro base path y GitHub Pages
+
+Esta regla es **obligatoria** para que Pages sirva el sitio correctamente. Un mismatch rompe el sitio en producción con error `Loading module from ... was blocked because of a disallowed MIME type ("text/html")` (Pages devuelve 404 HTML en lugar del JS).
+
+| Tipo de repo                                 | URL Pages espera                   | `astro.config.mjs` |
+| -------------------------------------------- | ---------------------------------- | ------------------ |
+| **User/org page** (`USERNAME.github.io`)     | `https://USERNAME.github.io/`      | `base: '/'`        |
+| **Project page** (`USERNAME.github.io/REPO`) | `https://USERNAME.github.io/REPO/` | `base: '/REPO'`    |
+
+`base: '/'` en un **project page** produce el error: Astro emite paths como `/_astro/...` pero Pages espera `/REPO/_astro/...` → 404 con MIME type `text/html`.
+
+#### Verificacion pre-deploy
+
+Antes de cualquier deploy que toque `astro.config.mjs`:
+
+```bash
+gh api repos/<owner>/<repo>/pages | jq -r '.html_url'
+```
+
+El campo `html_url` retorna la URL Pages espera. Hacerla match con el `base` actual del proyecto.
+
+#### Leccion aprendida (2026-07-24)
+
+Commit `097abd0` cambio `base: '/aaora-solutions'` → `base: '/'` sin verificar el tipo de repo. Produjo 404 en producción de v0.2.0. Hotfix v0.2.1 lo revirtio.
+
+Regla operativa:
+
+- Antes de tocar `astro.config.mjs`, validar el tipo de repo arriba
+- En cualquier deploy, ejecutar el curl a `https://OWNER.github.io/REPO/` y verificar 200 + asset paths correctos antes de taggear
+
 ---
 
 ## Deploy

@@ -105,9 +105,20 @@ Si alguna respuesta es **no**, dividir antes de commitear.
 
 - `main` — producción, deploys automáticos.
 - `develop` — integración diaria.
-- Features/fixes: `AAO-{resumen-en-kebab-case}` desde `develop`.
+- Features/fixes: `AAO-{slug-en-kebab-case}` desde `develop`.
+- **Naming de rama**: el agente decide el slug kebab-case, máximo 4 palabras, formato `AAO-{slug}`. Al recibir una tarea, anuncia el nombre antes de crear la rama.
 - Squash-merge a `develop` vía PR.
 - `main` se actualiza por merge fast-forward desde `develop` o por release branch.
+
+---
+
+## Flujo de trabajo
+
+### Build gate pre-PR
+
+- Antes de abrir PR el agente ejecuta `bun run build`.
+- Muestra el output al usuario y espera confirmación explícita antes de `git push` y `gh pr create`.
+- Sin build verde, sin push.
 
 ---
 

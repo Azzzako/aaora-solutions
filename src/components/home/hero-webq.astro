@@ -1,0 +1,103 @@
+---
+import GradientGlow from '../ui/gradient-glow.astro';
+import DisplayHeading from '../ui/display-heading.astro';
+import PillButton from '../ui/pill-button.astro';
+import StatCardFloating from '../ui/stat-card-floating.astro';
+
+const stats = [
+  { value: '120+', label: 'Proyectos' },
+  { value: '10y', label: 'Experiencia' },
+];
+---
+
+<section
+  id="top"
+  data-hero
+  class="relative isolate overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28"
+>
+  <GradientGlow variant="dual" />
+
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_auto] lg:items-start">
+      <div class="flex flex-col gap-8">
+        <p
+          data-animate="fade"
+          class="inline-flex w-fit items-center gap-2 rounded-full border border-ink/10 bg-paper/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+          Consultora TI · Disponible Q1
+        </p>
+
+        <DisplayHeading as="h1" variant="display" data-animate="split">
+          Ingeniería que <span class="text-gradient">escala</span> tu negocio.
+        </DisplayHeading>
+
+        <p data-animate="fade" class="max-w-xl text-base text-muted md:text-lg">
+          Diseñamos, construimos y operamos plataformas cloud, datos y seguridad para equipos
+          que necesitan entregar rápido sin sacrificar calidad.
+        </p>
+
+        <div data-animate="fade" class="flex flex-wrap items-center gap-3">
+          <PillButton href="#contact" variant="solid" size="lg">Agendar llamada</PillButton>
+          <PillButton href="#services" variant="outline" size="lg">Ver servicios</PillButton>
+        </div>
+
+        <div data-animate="stagger" class="grid grid-cols-2 gap-3 sm:max-w-sm">
+          {
+            stats.map((s) => (
+              <StatCardFloating value={s.value} label={s.label} />
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="relative isolate flex items-center justify-center lg:justify-end">
+        <div
+          class="relative aspect-square w-full max-w-md overflow-hidden rounded-lg border border-border-strong bg-paper-subtle shadow-[var(--shadow-card)]"
+        >
+          <svg
+            viewBox="0 0 400 400"
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-full w-full"
+            aria-hidden="true"
+          >
+            <defs>
+              <radialGradient id="g1" cx="30%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.85"></stop>
+                <stop offset="60%" stop-color="var(--color-accent)" stop-opacity="0.25"
+                ></stop>
+                <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0"></stop>
+              </radialGradient>
+              <radialGradient id="g2" cx="70%" cy="65%" r="60%">
+                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.7"></stop>
+                <stop offset="100%" stop-color="#a855f7" stop-opacity="0"></stop>
+              </radialGradient>
+              <radialGradient id="g3" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff5a8a" stop-opacity="0.55"></stop>
+                <stop offset="100%" stop-color="#ff7a3d" stop-opacity="0"></stop>
+              </radialGradient>
+              <filter id="blur1">
+                <feGaussianBlur stdDeviation="20"></feGaussianBlur>
+              </filter>
+            </defs>
+            <rect width="400" height="400" fill="var(--color-paper-subtle)"></rect>
+            <circle cx="140" cy="140" r="120" fill="url(#g1)" filter="url(#blur1)"
+            ></circle>
+            <circle cx="280" cy="260" r="100" fill="url(#g2)" filter="url(#blur1)"
+            ></circle>
+            <circle cx="200" cy="200" r="80" fill="url(#g3)" filter="url(#blur1)"
+            ></circle>
+            <g opacity="0.6">
+              <circle cx="120" cy="200" r="3" fill="var(--color-ink)"></circle>
+              <circle cx="180" cy="160" r="2" fill="var(--color-ink)"></circle>
+              <circle cx="240" cy="220" r="2.5" fill="var(--color-ink)"></circle>
+              <circle cx="300" cy="180" r="2" fill="var(--color-ink)"></circle>
+              <circle cx="160" cy="280" r="2" fill="var(--color-ink)"></circle>
+              <circle cx="220" cy="300" r="2.5" fill="var(--color-ink)"></circle>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

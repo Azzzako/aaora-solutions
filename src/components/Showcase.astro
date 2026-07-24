@@ -5,18 +5,21 @@ const cases = [
     tag: "Plataforma logística",
     desc: "Migración a AWS multi-región con ahorro del 38% y SLA 99.98%.",
     metric: "-38% coste cloud",
+    image: "/images/showcase-helix.jpg",
   },
   {
     client: "NovaPay",
     tag: "Fintech",
     desc: "Pasarela de pagos con aislamiento PCI-DSS y 8M tx/mes en Node + Go.",
     metric: "8M tx/mes",
+    image: "/images/showcase-novapay.jpg",
   },
   {
     client: "Atlas Health",
     tag: "Healthcare",
     desc: "Lakehouse FHIR sobre BigQuery con tableros clínicos en tiempo real.",
     metric: "12 clínicas live",
+    image: "/images/showcase-atlas.jpg",
   },
 ];
 ---
@@ -38,15 +41,25 @@ const cases = [
     <ul data-animate="stagger" class="mt-16 grid gap-6 md:grid-cols-3">
       {
         cases.map((c) => (
-          <li class="group flex flex-col gap-6 rounded-2xl border border-ink/10 p-8 transition hover:border-ink hover:shadow-[0_30px_60px_-30px_rgba(15,23,42,0.25)]">
-            <span class="text-xs font-medium uppercase tracking-widest text-muted">
-              {c.tag}
-            </span>
-            <h3 class="text-2xl font-semibold tracking-tight">{c.client}</h3>
-            <p class="text-sm text-muted">{c.desc}</p>
-            <span class="mt-auto inline-flex w-fit items-center rounded-full bg-ink/5 px-3 py-1 text-xs font-medium">
-              {c.metric}
-            </span>
+          <li class="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 transition hover:border-ink hover:shadow-[0_30px_60px_-30px_rgba(15,23,42,0.25)]">
+            <div class="aspect-[4/3] overflow-hidden bg-ink/5">
+              <img
+                src={c.image}
+                alt={c.client}
+                loading="lazy"
+                class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+              />
+            </div>
+            <div class="flex flex-1 flex-col gap-4 p-8">
+              <span class="text-xs font-medium uppercase tracking-widest text-muted">
+                {c.tag}
+              </span>
+              <h3 class="text-2xl font-semibold tracking-tight">{c.client}</h3>
+              <p class="text-sm text-muted">{c.desc}</p>
+              <span class="mt-auto inline-flex w-fit items-center rounded-full bg-ink/5 px-3 py-1 text-xs font-medium">
+                {c.metric}
+              </span>
+            </div>
           </li>
         ))
       }

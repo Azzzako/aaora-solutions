@@ -32,16 +32,28 @@ if (!reduceMotion) {
 
   const splitLines = document.querySelectorAll<HTMLElement>("[data-animate='split']");
   splitLines.forEach((el) => {
-    const text = el.textContent ?? '';
-    el.textContent = '';
-    const chars = text.split('');
-    chars.forEach((char) => {
-      const span = document.createElement('span');
-      span.textContent = char === ' ' ? '\u00A0' : char;
-      span.setAttribute('data-animate', 'char');
-      el.appendChild(span);
-    });
-    gsap.to(el.children, {
+    const wrapTextNodes = (root: HTMLElement) => {
+      const nodes = Array.from(root.childNodes);
+      for (const node of nodes) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent ?? '';
+          const fragment = document.createDocumentFragment();
+          for (const char of text) {
+            const span = document.createElement('span');
+            span.textContent = char === ' ' ? '\u00A0' : char;
+            span.setAttribute('data-animate', 'char');
+            fragment.appendChild(span);
+          }
+          node.parentNode?.replaceChild(fragment, node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          wrapTextNodes(node as HTMLElement);
+        }
+      }
+    };
+
+    wrapTextNodes(el);
+
+    gsap.to(el.querySelectorAll('[data-animate="char"]'), {
       opacity: 1,
       y: 0,
       duration: 0.6,

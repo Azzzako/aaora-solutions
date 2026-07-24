@@ -112,6 +112,16 @@ Si alguna respuesta es **no**, dividir antes de commitear.
 
 ---
 
+## Flujo de trabajo
+
+### Build gate pre-PR
+
+- Antes de abrir PR el agente ejecuta `bun run build`.
+- Muestra el output al usuario y espera confirmación explícita antes de `git push` y `gh pr create`.
+- Sin build verde, sin push.
+
+---
+
 ## Code style
 
 Pendiente de definir.
